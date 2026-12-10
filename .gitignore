@@ -1,5 +1,5 @@
 .env
-/vendor/
-/.idea/
-/.vscode/
+**/vendor/
+**/.idea/
+**/.vscode/
 .DS_Store
