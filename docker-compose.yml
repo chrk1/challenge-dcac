@@ -1,0 +1,88 @@
+
+services:
+
+  app:
+    build:
+      context: .
+      dockerfile: infra/php/dockerfile
+    container_name: dcac-php
+    working_dir: /var/www/html
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend:/var/www/html
+    networks:
+      - backend
+
+  api:
+    image: nginx:alpine
+    container_name: dcac-nginx-api
+    ports:
+      - "5001:80"
+    volumes:
+      - ./backend:/var/www/html:ro
+      - ./infra/nginx-api/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infra/nginx-api/security.conf:/etc/nginx/conf.d/security.conf:ro
+    depends_on:
+      - app
+    networks:
+      - backend
+
+  frontend:
+    image: nginx:alpine
+    container_name: dcac-nginx-frontend
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./infra/nginx-frontend/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infra/nginx-frontend/security.conf:/etc/nginx/conf.d/security.conf:ro
+    networks:
+      - frontend
+
+  db:
+    image: mysql:8.0
+    container_name: dcac-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        - CMD
+        - mysqladmin
+        - ping
+        - -h
+        - localhost
+        - -uroot
+        - -p${MYSQL_ROOT_PASSWORD}
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backend
+
+  composer:
+    image: composer:2
+    container_name: dcac-composer
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    profiles:
+      - tools
+
+volumes:
+  mysql_data:
+
+networks:
+  backend:
+  frontend:

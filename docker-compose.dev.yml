@@ -1,0 +1,14 @@
+
+services:
+
+  app:
+    volumes:
+      - ./backend:/var/www/html
+
+  api:
+    volumes:
+      - ./backend:/var/www/html:ro
+
+  frontend:
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
