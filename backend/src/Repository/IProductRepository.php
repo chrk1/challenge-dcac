@@ -36,18 +36,11 @@ interface IProductRepository
     public function upsert(Product $product): Product;
 
     /**
-     * Inserta o crea varios productos
-     * @param Product[] $products
-     * @return Product[]
-     */
-    public function upsertAll(array $products): array;
-
-    /**
      * Elimina un producto
      * @param string $id
      * @return void
      */
-    public function delete(string $id): void;
+    public function delete(string $id): bool;
 
     /**
      * Elimina varios productos

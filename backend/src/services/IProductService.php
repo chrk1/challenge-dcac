@@ -24,16 +24,17 @@ interface IProductService
     public function getAll(): array;
 
     /**
-     * @param Product $productData Datos del producto a insertar o actualizar.
-     * @return Product Devuelve el producto insertado o actualizado.
+     * @param string $id ID del producto
+     * @param Product $productData Datos del producto a actualizar.
+     * @return Product Devuelve el producto actualizado.
      */
-    public function upsert(Product $productData): Product;
+    public function update(string $id, Product $productData): Product;
 
     /**
-     * @param Product[] $productsData Lista de productos a insertar o actualizar.
-     * @return Product[] Devuelve la lista de productos insertados o actualizados.
+     * @param Product $productData Datos del producto a insertar.
+     * @return Product Devuelve el producto insertado.
      */
-    public function upsertAll(array $productsData): array;
+    public function create(Product $productData): Product;
 
     /**
      * @param string $id ID del producto a eliminar.

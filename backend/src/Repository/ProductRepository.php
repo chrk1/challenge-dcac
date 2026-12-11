@@ -28,14 +28,7 @@ class ProductRepository implements IProductRepository
             throw new \Exception("Product not found");
         }
 
-        return Product::of(
-            $data['id'],
-            $data['name'],
-            $data['description'],
-            (float)$data['price'],
-            $data['created_at'],
-            $data['updated_at']
-        );
+        return $this->mapToProduct($data);
     }
 
     public function findByName(string $name): array
@@ -46,28 +39,14 @@ class ProductRepository implements IProductRepository
         $stmt->execute();
         $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        return array_map(fn($item) => Product::of(
-            $item['id'],
-            $item['name'],
-            $item['description'],
-            (float)$item['price'],
-            $item['created_at'],
-            $item['updated_at']
-        ), $data);
+        return array_map(fn($item) => $this->mapToProduct($item), $data);
     }
 
     public function findAll(): array
     {
         $stmt = $this->connection->query('SELECT * FROM productos');
         $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        return array_map(fn($item) => Product::of(
-            $item['id'],
-            $item['name'],
-            $item['description'],
-            (float)$item['price'],
-            $item['created_at'],
-            $item['updated_at']
-        ), $data);
+        return array_map(fn($item) => $this->mapToProduct($item), $data);
     }
 
     public function upsert(Product $product): Product
@@ -86,19 +65,13 @@ class ProductRepository implements IProductRepository
         return $product;
     }
 
-    public function upsertAll(array $products): array
-    {
-        foreach ($products as $product) {
-            $this->upsert($product);
-        }
-        return $products;
-    }
-
-    public function delete(string $id): void
+    public function delete(string $id): bool
     {
         $stmt = $this->connection->prepare('DELETE FROM productos WHERE id = :id');
         $stmt->bindValue(':id', $id);
         $stmt->execute();
+        $rowCount = $stmt->rowCount();
+        return $rowCount > 0;
     }
 
     public function deleteAll(array $ids): void
@@ -109,5 +82,17 @@ class ProductRepository implements IProductRepository
             $stmt->bindValue(($k + 1), $id);
         }
         $stmt->execute();
+    }
+
+    private function mapToProduct(array $data): Product
+    {
+        return Product::of(
+            (string) $data['id'],
+            $data['name'],
+            $data['description'],
+            (float)$data['price'],
+            new \DateTime($data['created_at']),
+            new \DateTime($data['updated_at'])
+        );
     }
 }
