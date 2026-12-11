@@ -2,51 +2,104 @@
 
 declare(strict_types=1);
 
-use App\Controller\HealthController;
+use App\Controllers\HealthController;
+use App\Utils\HttpStatusCodes;
+use App\Utils\PathUtils;
+use App\Models\Product;
+use App\Exceptions\DCACException;
 
 require_once __DIR__ . '/../../vendor/autoload.php';
 
 header_remove("Server");
 
-$host = $_ENV['DB_HOST'] ?? getenv('DB_HOST');
-$database = $_ENV['MYSQL_DATABASE'] ?? getenv('MYSQL_DATABASE');
-$username = $_ENV['MYSQL_USER'] ?? getenv('MYSQL_USER');
-$password = $_ENV['MYSQL_PASSWORD'] ?? getenv('MYSQL_PASSWORD');
-
 try {
-    $connection = new PDO(
-        "mysql:host={$host};dbname={$database};charset=utf8mb4",
-        $username,
-        $password,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]
-    );
-
     $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     $method = $_SERVER['REQUEST_METHOD'];
 
+    if ($path !== '/api' && !str_starts_with($path, '/api/')) {
+        if ($method !== 'GET') {
+            http_response_code(HttpStatusCodes::METHOD_NOT_ALLOWED);
+            header('Allow: GET');
+            exit;
+        }
+
+        (new \App\Controllers\HomeController())->index();
+        exit;
+    }
+
+    $connectionProvider = App\Persistence\MysqlConnectionProvider::getInstance();
+
     if ($path === '/api/health' && $method === 'GET') {
-        $controller = new HealthController($connection);
+        $controller = new HealthController($connectionProvider);
         $controller->index();
         exit;
     }
 
-    http_response_code(404);
+    if (str_starts_with($path, '/api/products')) {
+        $productRepository = new \App\Repository\ProductRepository($connectionProvider);
+        $productService = new \App\Services\ProductService($productRepository);
+        $controller = new \App\Controllers\ProductController($productService);
+        
+        $id = PathUtils::getIdFromPath('/^\/api\/products\/([^\/]+)$/', $path);
+        if ($method === 'GET') {
+            if ($id === null) {
+                $controller->all();
+            } else {
+                $controller->show($id);
+            }
+            exit;
+        }
+
+        try {
+            $input = json_decode(file_get_contents('php://input'), true);
+            $requestProduct = getRequestProduct($input);
+        } catch (DCACException $e) {
+            http_response_code($e->getCode() ?: HttpStatusCodes::BAD_REQUEST);
+            echo json_encode(['error' => $e->getMessage()]);
+            exit;
+        }
+
+
+        if ($method === 'DELETE' && $id !== null) {
+            $controller->destroy($id);
+            exit;
+        }
+
+        http_response_code(HttpStatusCodes::METHOD_NOT_ALLOWED);
+        header('Allow: ' . ($id === null ? 'GET, POST' : 'GET, PUT, DELETE'));
+        exit;
+    }
 
     header('Content-Type: application/json');
-
+    http_response_code(HttpStatusCodes::BAD_REQUEST);
     echo json_encode([
         'error' => 'Endpoint not found',
     ]);
-
 } catch (Throwable $exception) {
-    http_response_code(500);
+    http_response_code(HttpStatusCodes::INTERNAL_SERVER_ERROR);
 
     header('Content-Type: application/json');
 
     echo json_encode([
         'error' => 'Internal server error',
     ]);
+}
+
+function getRequestProduct(mixed $input): Product
+{
+    if (
+        !is_array($input)
+        || !isset($input['name'], $input['description'], $input['price'])
+        || !is_string($input['name'])
+        || !is_string($input['description'])
+        || !is_numeric($input['price'])
+    ) {
+        throw new DCACException('Datos de producto inválidos', HttpStatusCodes::BAD_REQUEST);
+    }
+
+    return Product::create(
+        $input['name'],
+        $input['description'],
+        (float)$input['price']
+    );
 }

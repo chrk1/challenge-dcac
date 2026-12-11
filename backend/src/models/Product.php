@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Model;
+namespace App\Models;
 
 class Product
 {
@@ -12,6 +12,33 @@ class Product
     private float $price;
     private \DateTime $created_at;
     private \DateTime $updated_at;
+
+    private function __construct(
+        ?string $id = null,
+        string $name,
+        string $description,
+        float $price,
+        ?\DateTime $created_at = null,
+        ?\DateTime $updated_at = null
+    ) {
+        $this->id = $id;
+        $this->name = $name;
+        $this->description = $description;
+        $this->price = $price;
+        $this->created_at = $created_at ?? new \DateTime();
+        $this->updated_at = $updated_at ?? new \DateTime();
+    }
+
+    public static function create(string $name, string $description, float $price) : self
+    {
+        return new Product(null, $name, $description, $price, null, null);
+    }
+
+    public static function of(string $id, string $name, string $description, float $price,
+    \DateTime $created_at, \DateTime $updated_at)
+    {
+        return new Product($id, $name, $description, $price, $created_at, $updated_at);
+    }
 
     public function getId(): string
     {

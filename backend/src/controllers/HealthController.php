@@ -2,15 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Controller;
+namespace App\Controllers;
 
 use PDO;
 
 class HealthController
 {
+    private readonly PDO $connection;
     public function __construct(
-        private readonly PDO $connection
+        private readonly \App\Persistence\IConnectionProvider $connectionProvider
     ) {
+        $this->connection = $this->connectionProvider->getConnection();
     }
 
     public function index(): void

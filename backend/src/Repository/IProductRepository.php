@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
-use App\Model\Product;
+use App\Models\Product;
 
 interface IProductRepository
 {
@@ -31,14 +31,28 @@ interface IProductRepository
     /**
      * Inserta o crea un producto
      * @param Product $product
-     * @return void
+     * @return Product
      */
-    public function upsert(Product $product): void;
+    public function upsert(Product $product): Product;
+
+    /**
+     * Inserta o crea varios productos
+     * @param Product[] $products
+     * @return Product[]
+     */
+    public function upsertAll(array $products): array;
 
     /**
      * Elimina un producto
-     * @param Product $product
+     * @param string $id
      * @return void
      */
-    public function delete(Product $product): void;
+    public function delete(string $id): void;
+
+    /**
+     * Elimina varios productos
+     * @param string[] $ids
+     * @return void
+     */
+    public function deleteAll(array $ids): void;
 }
