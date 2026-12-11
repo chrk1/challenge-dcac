@@ -23,6 +23,11 @@ Monorepo de challenge técnico deCampoaCampo:
 
 ## Ejecucion
 
+Crear `.env` desde la template si todavía no existe:
+```bash
+cp .env.example .env
+```
+
 1. Instalación de dependencias
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.dev.yml run --rm composer install
@@ -32,6 +37,27 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml run --rm composer
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 ```
+
+## Tests y estilo
+
+Ejecuta estos comandos desde la raíz del repositorio:
+
+- Ejecutar los tests de PHPUnit:
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml run --rm composer run-script test
+```
+
+- Revisar el estilo de código:
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml run --rm composer run-script cs-check
+```
+
+- Corregir los problemas de estilo:
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml run --rm composer run-script cs-fix
+```
+
+Los scripts `cs-check` y `cs-fix` analizan actualmente los archivos de `backend/src`.
 
 - Ejecución sin instalación (opcional):
 ```bash
