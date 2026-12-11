@@ -52,9 +52,7 @@ class ProductController
     {
         try {
             header('Content-Type: application/json');
-            $this->validate($product);
-            $product = new \App\Models\Product(null, $product->getName(), $product->getDescription(), $product->getPrice());
-            $stored = $this->productService->upsert($product);
+            $stored = $this->productService->create($product);
             http_response_code(HttpStatusCodes::CREATED);
             echo json_encode($stored);
         } catch (DCACException $e) {
@@ -70,17 +68,9 @@ class ProductController
     {
         try {
             header('Content-Type: application/json');
-            $current = $this->productService->getById($id);
-            if (!$current) {
-                throw new DCACException('Producto con ID ' . $id . ' no encontrado', HttpStatusCodes::NOT_FOUND);
-            }
-            $current->setName($product->getName());
-            $current->setDescription($product->getDescription());
-            $current->setPrice($product->getPrice());
-            $current->setUpdatedAt(new \DateTime());
-            $this->productService->upsert($current);
+            $stored = $this->productService->update($id, $product);
             http_response_code(HttpStatusCodes::OK);
-            echo json_encode($current);
+            echo json_encode($stored);
         } catch (DCACException $e) {
             http_response_code($e->getCode() ?: HttpStatusCodes::BAD_REQUEST);
             echo json_encode(['error' => $e->getMessage()]);
@@ -109,18 +99,5 @@ class ProductController
             echo json_encode(['error' => 'No se pudo eliminar el producto ' . $id]);
         }
         
-    }
-
-    private function validate(Product $product): void
-    {
-        if (empty($product->getName())) {
-            throw new DCACException('El campo name es obligatorio', HttpStatusCodes::BAD_REQUEST);
-        }
-        if (empty($product->getDescription())) {
-            throw new DCACException('El campo description es obligatorio', HttpStatusCodes::BAD_REQUEST);
-        }
-        if (!is_numeric($product->getPrice()) || $product->getPrice() < 0) {
-            throw new DCACException('El campo price debe ser un número positivo', HttpStatusCodes::BAD_REQUEST);
-        }
     }
 }
