@@ -84,7 +84,7 @@ class ProductController
     {
         try {
             header('Content-Type: application/json');
-            $current =$this->productService->getById($id);
+            $current = $this->productService->getById($id);
             if (!$current) {
                 throw new DCACException('Producto con ID ' . $id . ' no encontrado', HttpStatusCodes::NOT_FOUND);
             }
@@ -98,6 +98,5 @@ class ProductController
             http_response_code(HttpStatusCodes::INTERNAL_SERVER_ERROR);
             echo json_encode(['error' => 'No se pudo eliminar el producto ' . $id]);
         }
-        
     }
 }

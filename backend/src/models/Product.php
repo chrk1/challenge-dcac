@@ -29,14 +29,19 @@ class Product implements \JsonSerializable
         $this->updated_at = $updated_at ?? new \DateTime();
     }
 
-    public static function create(string $name, string $description, float $price) : self
+    public static function create(string $name, string $description, float $price): self
     {
         return new Product(null, $name, $description, $price, null, null);
     }
 
-    public static function of(string $id, string $name, string $description, float $price,
-    \DateTime $created_at, \DateTime $updated_at)
-    {
+    public static function of(
+        string $id,
+        string $name,
+        string $description,
+        float $price,
+        \DateTime $created_at,
+        \DateTime $updated_at
+    ) {
         return new Product($id, $name, $description, $price, $created_at, $updated_at);
     }
 

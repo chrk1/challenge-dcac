@@ -19,5 +19,4 @@ class LoggerFactory
         $customLogger->pushHandler($handler);
         return $customLogger;
     }
-
 }

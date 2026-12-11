@@ -5,12 +5,10 @@ declare(strict_types=1);
 use App\Controllers\HealthController;
 use App\Utils\HttpStatusCodes;
 use App\Utils\PathUtils;
-use App\Models\Product;
 use App\Exceptions\DCACException;
+use App\Utils\RequestUtils;
 
 require_once __DIR__ . '/../../vendor/autoload.php';
-
-header_remove("Server");
 
 try {
     $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -39,7 +37,7 @@ try {
         $productRepository = new \App\Repository\ProductRepository($connectionProvider);
         $productService = new \App\Services\ProductService($productRepository);
         $controller = new \App\Controllers\ProductController($productService);
-        
+
         $id = PathUtils::getIdFromPath('/^\/api\/products\/([^\/]+)$/', $path);
         if ($method === 'GET') {
             if ($id === null) {
@@ -52,7 +50,7 @@ try {
 
         try {
             $input = json_decode(file_get_contents('php://input'), true);
-            $requestProduct = getRequestProduct($input);
+            $requestProduct = RequestUtils::getRequestProduct($input);
         } catch (DCACException $e) {
             http_response_code($e->getCode() ?: HttpStatusCodes::BAD_REQUEST);
             echo json_encode(['error' => $e->getMessage()]);
@@ -76,6 +74,7 @@ try {
         'error' => 'Endpoint not found',
     ]);
 } catch (Throwable $exception) {
+    error_log((string) $exception);
     http_response_code(HttpStatusCodes::INTERNAL_SERVER_ERROR);
 
     header('Content-Type: application/json');
@@ -83,23 +82,4 @@ try {
     echo json_encode([
         'error' => 'Internal server error',
     ]);
-}
-
-function getRequestProduct(mixed $input): Product
-{
-    if (
-        !is_array($input)
-        || !isset($input['name'], $input['description'], $input['price'])
-        || !is_string($input['name'])
-        || !is_string($input['description'])
-        || !is_numeric($input['price'])
-    ) {
-        throw new DCACException('Datos de producto inválidos', HttpStatusCodes::BAD_REQUEST);
-    }
-
-    return Product::create(
-        $input['name'],
-        $input['description'],
-        (float)$input['price']
-    );
 }
