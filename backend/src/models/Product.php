@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-class Product
+class Product implements \JsonSerializable
 {
     private string $id;
     private string $name;
@@ -100,5 +100,17 @@ class Product
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ]);
+    }
+
+    public function jsonSerialize(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'description' => $this->description,
+            'price' => $this->price,
+            'created_at' => $this->created_at->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at->format('Y-m-d H:i:s'),
+        ];
     }
 }
