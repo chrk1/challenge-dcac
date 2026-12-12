@@ -9,6 +9,13 @@ use PHPUnit\Framework\TestCase;
 
 class ProductTest extends TestCase
 {
+    public function testNewProductCanHaveNoIdYet(): void
+    {
+        $product = Product::create('Product', 'Description', 10.5);
+
+        $this->assertNull($product->getId());
+    }
+
     public function testSerializesAsJson(): void
     {
         $product = Product::of(
