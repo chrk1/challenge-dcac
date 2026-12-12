@@ -51,11 +51,24 @@ class ProductRepository implements IProductRepository
 
     public function upsert(Product $product): Product
     {
-        $stmt = $this->connection->prepare('INSERT INTO productos (id, name, description, price,'
-            . ' created_at, updated_at)'
-            . ' VALUES (:id, :name, :description, :price, :created_at, :updated_at)'
-            . ' ON DUPLICATE KEY UPDATE name = :name, description = :description, price = :price,'
-            . ' updated_at = :updated_at');
+        if ($product->getId() === null) {
+            $stmt = $this->connection->prepare(
+                'INSERT INTO productos (name, description, price) '
+                . 'VALUES (:name, :description, :price)'
+            );
+            $stmt->bindValue(':name', $product->getName());
+            $stmt->bindValue(':description', $product->getDescription());
+            $stmt->bindValue(':price', $product->getPrice());
+            $stmt->execute();
+
+            $product->setId((string) $this->connection->lastInsertId());
+            return $product;
+        }
+
+        $stmt = $this->connection->prepare(
+            'UPDATE productos SET name = :name, description = :description, price = :price, '
+            . 'updated_at = :updated_at WHERE id = :id'
+        );
         $stmt->bindValue(':id', $product->getId());
         $stmt->bindValue(':name', $product->getName());
         $stmt->bindValue(':description', $product->getDescription());
