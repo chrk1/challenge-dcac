@@ -6,7 +6,7 @@ namespace App\Models;
 
 class Product implements \JsonSerializable
 {
-    private string $id;
+    private ?string $id;
     private string $name;
     private string $description;
     private float $price;
@@ -14,10 +14,10 @@ class Product implements \JsonSerializable
     private \DateTime $updated_at;
 
     private function __construct(
-        ?string $id = null,
         string $name,
         string $description,
         float $price,
+        ?string $id,
         ?\DateTime $created_at = null,
         ?\DateTime $updated_at = null
     ) {
@@ -31,7 +31,7 @@ class Product implements \JsonSerializable
 
     public static function create(string $name, string $description, float $price): self
     {
-        return new Product(null, $name, $description, $price, null, null);
+        return new Product($name, $description, $price, null, null, null);
     }
 
     public static function of(
@@ -42,10 +42,10 @@ class Product implements \JsonSerializable
         \DateTime $created_at,
         \DateTime $updated_at
     ) {
-        return new Product($id, $name, $description, $price, $created_at, $updated_at);
+        return new Product($name, $description, $price, $id, $created_at, $updated_at);
     }
 
-    public function getId(): string
+    public function getId(): ?string
     {
         return $this->id;
     }
