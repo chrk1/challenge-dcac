@@ -57,6 +57,14 @@ try {
             exit;
         }
 
+        if ($method === 'POST' && $id !== null) {
+            $controller->store($requestProduct);
+        }
+
+        if ($method === 'PUT' && $id !== null) {
+            $controller->update($id, $requestProduct);
+        }
+
 
         if ($method === 'DELETE' && $id !== null) {
             $controller->destroy($id);
