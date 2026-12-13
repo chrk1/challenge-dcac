@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests;
 
 use App\Models\Product;
+use App\Models\ProductDTO;
 use PHPUnit\Framework\TestCase;
 
 class ProductTest extends TestCase
@@ -38,5 +39,23 @@ class ProductTest extends TestCase
             ],
             json_decode(json_encode($product, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR)
         );
+    }
+
+    public function testProductToDtoCalculatesUsdPrice(): void
+    {
+        $product = Product::of(
+            '1',
+            'Product',
+            'Description',
+            22200000.0,
+            new \DateTime('2026-01-02 03:04:05'),
+            new \DateTime('2026-02-03 04:05:06')
+        );
+
+        $dto = ProductDTO::fromProduct($product, 1500.0);
+
+        $this->assertNotInstanceOf(Product::class, $dto);
+        $this->assertSame(22200000.0, $dto->getPrice());
+        $this->assertSame(14800.0, $dto->getPriceUSD());
     }
 }

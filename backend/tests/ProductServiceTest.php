@@ -6,8 +6,10 @@ namespace Tests;
 
 use App\Exceptions\DCACException;
 use App\Models\Pagination;
+use App\Models\Product;
 use App\Repository\IProductRepository;
 use App\Services\ProductService;
+use App\Services\ICurrencyRateProvider;
 use App\Utils\HttpStatusCodes;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -49,4 +51,38 @@ class ProductServiceTest extends TestCase
 
         $service->getById('not-a-number');
     }
+
+    public function testGetPageConvertsArsPricesToUsdUsingCurrencyRate(): void
+    {
+        /** @var IProductRepository&MockObject $repository */
+        $repository = $this->createMock(IProductRepository::class);
+        $repository->expects($this->once())
+            ->method('findPage')
+            ->willReturn([
+                Product::of(
+                    '1',
+                    'Product',
+                    'Description',
+                    15000.0,
+                    new \DateTime(),
+                    new \DateTime()
+                ),
+            ]);
+        $repository->expects($this->once())
+            ->method('countAll')
+            ->willReturn(1);
+
+        /** @var ICurrencyRateProvider&MockObject $currencyRateProvider */
+        $currencyRateProvider = $this->createMock(ICurrencyRateProvider::class);
+        $currencyRateProvider->expects($this->once())
+            ->method('getCurrencyRate')
+            ->with('USD')
+            ->willReturn(1500.0);
+
+        $result = (new ProductService($repository, $currencyRateProvider))->getPage(0, 20);
+
+        $this->assertSame(15000.0, $result['data'][0]->getPrice());
+        $this->assertSame(10.00, $result['data'][0]->getPriceUSD());
+    }
+
 }
