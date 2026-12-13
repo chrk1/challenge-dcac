@@ -15,10 +15,10 @@ require __DIR__ . '/partials/header.php';
     <section class="product-panel">
         <div class="panel-header">
             <!-- <div>
-                <form id="filter-search">
-                    <input id="search= name="search type="text">
-                    <button type="submit" class="search-btn"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
-                </form>
+            <form id="filter-search">
+                <input id="search= name="search type="text">
+                <button type="submit" class="search-btn"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
+            </form>
             </div> -->
             <div class="panel-actions">
                 <button type="button" class="button button-primary" id="add-product">

@@ -164,5 +164,4 @@ class ProductService implements IProductService
         $currencyRate = $this->currencyRateProvider->getCurrencyRate('USD');
         return ProductDTO::fromProduct($product, $currencyRate);
     }
-
 }

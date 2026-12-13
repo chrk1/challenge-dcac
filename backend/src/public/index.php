@@ -33,7 +33,8 @@ try {
         exit;
     }
 
-    if ($path === '/api/currency-rate' && $method === 'GET'
+    if (
+        $path === '/api/currency-rate' && $method === 'GET'
     ) {
         $currencyRateProvider = new \App\Services\CurrencyRateProvider();
         $controller = new \App\Controllers\CurrencyRateController($currencyRateProvider);
