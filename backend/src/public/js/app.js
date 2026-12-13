@@ -5,6 +5,7 @@ const productId = document.getElementById('product-id');
 const productName = document.getElementById('product-name');
 const productDescription = document.getElementById('product-description');
 const productPrice = document.getElementById('product-price');
+const productUsdPrice = document.getElementById('product-usd-price');
 const productTitle = document.getElementById('product-title');
 const productError = document.getElementById('product-error');
 const saveProductButton = document.getElementById('save-product');
@@ -61,6 +62,45 @@ let currentPage = initialPagination.page;
 let pageSize = initialPagination.size;
 let formMode = 'edit';
 let editingProductLoaded = false;
+let usdExchangeRate = null;
+
+async function loadExchangeRate()
+{
+    try {
+        const response = await fetch('/api/currency-rate', {
+            headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) {
+            throw new Error(await getErrorMessage(response));
+        }
+
+        const data = await response.json();
+        usdExchangeRate = Number(data.rate);
+        updateUsdPriceReference();
+    } catch (error) {
+        console.error('No se pudo obtener el tipo de cambio:', error);
+        productUsdPrice.textContent = 'No se pudo obtener el tipo de cambio USD.';
+        productUsdPrice.hidden = false;
+    }
+}
+
+function updateUsdPriceReference()
+{
+    if (usdExchangeRate === null || !Number.isFinite(usdExchangeRate) || usdExchangeRate <= 0) {
+        return;
+    }
+
+    const arsPrice = Number(productPrice.value);
+    if (!Number.isFinite(arsPrice) || arsPrice < 0) {
+        productUsdPrice.hidden = true;
+        return;
+    }
+
+    const usdPrice = arsPrice / usdExchangeRate;
+    productUsdPrice.textContent =
+        `Equivalente: USD ${priceFormatter.format(usdPrice)} (1 USD = ARS ${priceFormatter.format(usdExchangeRate)})`;
+    productUsdPrice.hidden = false;
+}
 
 function showTableMessage(message)
 {
@@ -110,15 +150,19 @@ function renderProducts(products, pagination)
     } else {
         const rows = document.createDocumentFragment();
         products.forEach((product) => {
+            const priceUSD = Number.isFinite(Number(product.priceUSD))
+                    ? `USD ${priceFormatter.format(Number(product.priceUSD))}`
+                    : product.priceUSD;
+            const priceARS = Number.isFinite(Number(product.price))
+                    ? `ARS ${priceFormatter.format(Number(product.price))}`
+                    : product.price;
             const row = document.createElement('tr');
             appendCell(row, product.id, 'product-id');
             appendCell(row, product.name, 'product-name');
             appendCell(row, product.description, 'product-description');
             appendCell(
                 row,
-                Number.isFinite(Number(product.price))
-                    ? priceFormatter.format(Number(product.price))
-                    : product.price,
+                `${priceARS}/${priceUSD}`,
                 'product-price'
             );
             appendCell(row, product.created_at, 'product-date');
@@ -153,6 +197,7 @@ function resetProductForm()
     productForm.reset();
     productId.value = '';
     productError.hidden = true;
+    productUsdPrice.hidden = true;
 }
 
 function setProductFieldsDisabled(disabled)
@@ -201,6 +246,7 @@ async function openEditDialog(id)
         productName.value = product.name;
         productDescription.value = product.description;
         productPrice.value = product.price;
+        updateUsdPriceReference();
         editingProductLoaded = true;
         setProductFieldsDisabled(false);
         productName.focus();
@@ -318,6 +364,7 @@ productForm.addEventListener('submit', async (event) => {
 document.getElementById('close-product').addEventListener('click', () => productDialog.close());
 document.getElementById('cancel-product').addEventListener('click', () => productDialog.close());
 addProductButton.addEventListener('click', openCreateDialog);
+productPrice.addEventListener('input', updateUsdPriceReference);
 
 async function loadProducts()
 {
@@ -387,4 +434,5 @@ window.addEventListener('popstate', () => {
 });
 
 updatePaginationUrl(currentPage, pageSize, true);
+loadExchangeRate();
 loadProducts();

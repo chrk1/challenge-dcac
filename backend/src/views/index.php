@@ -78,8 +78,9 @@ require __DIR__ . '/partials/header.php';
         <label for="product-description">Descripción</label>
         <textarea id="product-description" name="description" rows="4" required></textarea>
 
-        <label for="product-price">Precio</label>
+        <label for="product-price">Precio ARS</label>
         <input type="number" id="product-price" name="price" min="0" step="1.00" required>
+        <p id="product-usd-price" class="form-error" hidden></p>
 
         <p id="product-error" class="form-error" hidden></p>
 
