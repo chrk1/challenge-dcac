@@ -33,9 +33,21 @@ try {
         exit;
     }
 
+    if ($path === '/api/currency-rate' && $method === 'GET'
+    ) {
+        $currencyRateProvider = new \App\Services\CurrencyRateProvider();
+        $controller = new \App\Controllers\CurrencyRateController($currencyRateProvider);
+        $controller->index();
+        exit;
+    }
+
     if (str_starts_with($path, '/api/products')) {
         $productRepository = new \App\Repository\ProductRepository($connectionProvider);
-        $productService = new \App\Services\ProductService($productRepository);
+        $currencyRateProvider = new \App\Services\CurrencyRateProvider();
+        $productService = new \App\Services\ProductService(
+            $productRepository,
+            $currencyRateProvider
+        );
         $controller = new \App\Controllers\ProductController($productService);
 
         $id = PathUtils::getIdFromPath('/^\/api\/products\/([^\/]+)$/', $path);
