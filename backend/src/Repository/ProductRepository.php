@@ -35,7 +35,7 @@ class ProductRepository implements IProductRepository
 
     public function findByName(string $name): array
     {
-        $stmt = $this->connection->prepare('SELECT * FROM productos WHERE name LIKE :name');
+        $stmt = $this->connection->prepare('SELECT * FROM productos WHERE name LIKE :name ORDER BY id DESC');
         $likeName = '%' . $name . '%';
         $stmt->bindParam(':name', $likeName);
         $stmt->execute();
@@ -46,7 +46,7 @@ class ProductRepository implements IProductRepository
 
     public function findAll(): array
     {
-        $stmt = $this->connection->query('SELECT * FROM productos');
+        $stmt = $this->connection->query('SELECT * FROM productos ORDER BY id DESC');
         $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
         return array_map(fn($item) => $this->mapToProduct($item), $data);
     }
@@ -54,7 +54,7 @@ class ProductRepository implements IProductRepository
     public function findPage(int $page, int $size): array
     {
         $stmt = $this->connection->prepare(
-            'SELECT * FROM productos ORDER BY id ASC LIMIT :size OFFSET :offset'
+            'SELECT * FROM productos ORDER BY id DESC LIMIT :size OFFSET :offset'
         );
         $stmt->bindValue(':size', $size, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $page * $size, PDO::PARAM_INT);

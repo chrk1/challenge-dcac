@@ -345,12 +345,12 @@ productForm.addEventListener('submit', async (event) => {
 
         productDialog.close();
         const pagination = await loadProducts();
-        if (isCreating && pagination && pagination.totalPages > 0) {
-            const lastPage = pagination.totalPages - 1;
-            if (lastPage !== currentPage) {
-                navigateToPage(lastPage);
-            }
-        }
+        // if (isCreating && pagination && pagination.totalPages > 0) {
+            // const lastPage = pagination.totalPages - 1;
+            // if (lastPage !== currentPage) {
+            // navigateToPage(lastPage);
+            // }
+        // }
     } catch (error) {
         console.error('No se pudo guardar el producto:', error);
         productError.textContent = error.message || 'No se pudo guardar el producto.';
