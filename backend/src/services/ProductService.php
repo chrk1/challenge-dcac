@@ -52,11 +52,7 @@ class ProductService implements IProductService
             if (!$this->isValidId($id)) {
                 throw new DCACException('El ID del producto debe ser un número positivo', HttpStatusCodes::BAD_REQUEST);
             }
-            $product = $this->repository->findById($id);
-            if (!$product) {
-                throw new DCACException('Producto no encontrado', HttpStatusCodes::NOT_FOUND);
-            }
-            return $product;
+            return $this->repository->findById($id);
         } catch (DCACException $e) {
             throw $e;
         } catch (\Exception $e) {

@@ -7,6 +7,7 @@ namespace App\Repository;
 use PDO;
 use App\Repository\IProductRepository;
 use App\Models\Product;
+use App\Utils\HttpStatusCodes;
 
 class ProductRepository implements IProductRepository
 {
@@ -25,7 +26,7 @@ class ProductRepository implements IProductRepository
         $data = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$data) {
-            throw new \Exception("Product not found");
+            throw new \App\Exceptions\DCACException("Producto con ID ". $id ." no encontrado.", HttpStatusCodes::NOT_FOUND);
         }
 
         return $this->mapToProduct($data);
