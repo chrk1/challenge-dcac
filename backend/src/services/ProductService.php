@@ -10,29 +10,40 @@ use App\Logging\LoggerFactory;
 use App\Utils\HttpStatusCodes;
 use App\Models\Pagination;
 use App\Models\Product;
+use App\Models\ProductDTO;
 use Monolog\Logger;
 use Respect\Validation\Validator as v;
 
 class ProductService implements IProductService
 {
     private readonly Logger $logger;
+    private readonly ICurrencyRateProvider $currencyRateProvider;
 
     public function __construct(
-        private readonly IProductRepository $repository
+        private readonly IProductRepository $repository,
+        ?ICurrencyRateProvider $currencyRateProvider = null
     ) {
         $this->logger = LoggerFactory::getLogger('productService');
+        $this->currencyRateProvider =
+            $currencyRateProvider ?? new CurrencyRateProvider();
     }
 
     public function getByName(string $name): array
     {
         $this->logger->debug('Buscando productos con nombre');
-        return $this->repository->findByName($name);
+        return array_map(
+            fn(Product $product) => $this->toDTO($product),
+            $this->repository->findByName($name)
+        );
     }
 
     public function getAll(): array
     {
         $this->logger->debug('Buscando todos los productos');
-        return $this->repository->findAll();
+        return array_map(
+            fn(Product $product) => $this->toDTO($product),
+            $this->repository->findAll()
+        );
     }
 
     public function getPage(int $page, int $size): array
@@ -41,18 +52,21 @@ class ProductService implements IProductService
 
         $total = $this->repository->countAll();
         return [
-            'data' => $this->repository->findPage($page, $size),
+            'data' => array_map(
+                fn(Product $product) => $this->toDTO($product),
+                $this->repository->findPage($page, $size)
+            ),
             'pagination' => Pagination::create($page, $size, $total, (int) ceil($total / $size)),
         ];
     }
 
-    public function getById(string $id): Product
+    public function getById(string $id): ProductDTO
     {
         try {
             if (!$this->isValidId($id)) {
                 throw new DCACException('El ID del producto debe ser un número positivo', HttpStatusCodes::BAD_REQUEST);
             }
-            return $this->repository->findById($id);
+            return $this->toDTO($this->repository->findById($id));
         } catch (DCACException $e) {
             throw $e;
         } catch (\Exception $e) {
@@ -60,20 +74,21 @@ class ProductService implements IProductService
         }
     }
 
-    public function update(string $id, Product $product): Product
+    public function update(string $id, Product $product): ProductDTO
     {
         try {
-            $this->logger->info("Se actualizara producto con ID " . $id . " y data " . json_encode($product));
-            $this->validate($product);
-            $current = $this->getById($id);
-            if (!$current) {
-                throw new DCACException('Producto con ID ' . $id . ' no encontrado', HttpStatusCodes::NOT_FOUND);
+            if (!$this->isValidId($id)) {
+                throw new DCACException('El ID del producto debe ser un número positivo', HttpStatusCodes::BAD_REQUEST);
             }
+            $this->logger->debug("Se actualizara producto con ID " . $id . " y data " . json_encode($product));
+            $this->validate($product);
+            $current = $this->repository->findById($id);
             $current->setName($product->getName());
             $current->setDescription($product->getDescription());
             $current->setPrice($product->getPrice());
             $current->setUpdatedAt(new \DateTime());
-            return $this->repository->upsert($current);
+            $stored = $this->repository->upsert($current);
+            return $this->toDTO($stored);
         } catch (DCACException $e) {
             throw $e;
         } catch (\Exception $e) {
@@ -81,11 +96,12 @@ class ProductService implements IProductService
         }
     }
 
-    public function create(Product $product): Product
+    public function create(Product $product): ProductDTO
     {
         try {
             $this->validate($product);
-            return $this->repository->upsert($product);
+            $stored = $this->repository->upsert($product);
+            return $this->toDTO($stored);
         } catch (DCACException $e) {
             throw $e;
         } catch (\Exception $e) {
@@ -142,4 +158,11 @@ class ProductService implements IProductService
             throw new DCACException('El campo price debe ser un número positivo', HttpStatusCodes::BAD_REQUEST);
         }
     }
+
+    private function toDTO(Product $product): ProductDTO
+    {
+        $currencyRate = $this->currencyRateProvider->getCurrencyRate('USD');
+        return ProductDTO::fromProduct($product, $currencyRate);
+    }
+
 }
