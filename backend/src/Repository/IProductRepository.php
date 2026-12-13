@@ -29,6 +29,13 @@ interface IProductRepository
     public function findAll(): array;
 
     /**
+     * @return Product[]
+     */
+    public function findPage(int $page, int $size): array;
+
+    public function countAll(): int;
+
+    /**
      * Inserta o crea un producto
      * @param Product $product
      * @return Product

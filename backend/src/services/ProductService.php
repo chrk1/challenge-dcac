@@ -8,6 +8,7 @@ use App\Repository\IProductRepository;
 use App\Exceptions\DCACException;
 use App\Logging\LoggerFactory;
 use App\Utils\HttpStatusCodes;
+use App\Models\Pagination;
 use App\Models\Product;
 use Monolog\Logger;
 use Respect\Validation\Validator as v;
@@ -34,6 +35,17 @@ class ProductService implements IProductService
         return $this->repository->findAll();
     }
 
+    public function getPage(int $page, int $size): array
+    {
+        $this->logger->debug('Buscando página de productos', ['page' => $page, 'size' => $size]);
+
+        $total = $this->repository->countAll();
+        return [
+            'data' => $this->repository->findPage($page, $size),
+            'pagination' => Pagination::create($page, $size, $total, (int) ceil($total / $size)),
+        ];
+    }
+
     public function getById(string $id): Product
     {
         try {
@@ -55,6 +67,7 @@ class ProductService implements IProductService
     public function update(string $id, Product $product): Product
     {
         try {
+            $this->logger->info("Se actualizara producto con ID " . $id . " y data " . json_encode($product));
             $this->validate($product);
             $current = $this->getById($id);
             if (!$current) {

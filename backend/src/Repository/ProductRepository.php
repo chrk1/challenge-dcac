@@ -49,6 +49,25 @@ class ProductRepository implements IProductRepository
         return array_map(fn($item) => $this->mapToProduct($item), $data);
     }
 
+    public function findPage(int $page, int $size): array
+    {
+        $stmt = $this->connection->prepare(
+            'SELECT * FROM productos ORDER BY id ASC LIMIT :size OFFSET :offset'
+        );
+        $stmt->bindValue(':size', $size, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $page * $size, PDO::PARAM_INT);
+        $stmt->execute();
+        $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(fn($item) => $this->mapToProduct($item), $data);
+    }
+
+    public function countAll(): int
+    {
+        $stmt = $this->connection->query('SELECT COUNT(1) FROM productos');
+        return (int) $stmt->fetchColumn();
+    }
+
     public function upsert(Product $product): Product
     {
         if ($product->getId() === null) {

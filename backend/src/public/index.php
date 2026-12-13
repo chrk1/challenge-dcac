@@ -41,7 +41,14 @@ try {
         $id = PathUtils::getIdFromPath('/^\/api\/products\/([^\/]+)$/', $path);
         if ($method === 'GET') {
             if ($id === null) {
-                $controller->all();
+                try {
+                    $pagination = RequestUtils::getPaginationParams($_GET);
+                    $controller->all($pagination['page'], $pagination['size']);
+                } catch (DCACException $e) {
+                    header('Content-Type: application/json');
+                    http_response_code($e->getCode() ?: HttpStatusCodes::BAD_REQUEST);
+                    echo json_encode(['error' => $e->getMessage()]);
+                }
             } else {
                 $controller->show($id);
             }

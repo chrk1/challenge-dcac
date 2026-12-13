@@ -16,11 +16,11 @@ class ProductController
     ) {
     }
 
-    public function all(): void
+    public function all(int $page, int $size): void
     {
         try {
             header('Content-Type: application/json');
-            $products = $this->productService->getAll();
+            $products = $this->productService->getPage($page, $size);
             http_response_code(HttpStatusCodes::OK);
             echo json_encode($products);
         } catch (DCACException $e) {

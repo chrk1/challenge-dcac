@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Product;
+use App\Models\Pagination;
 
 interface IProductService
 {
@@ -22,6 +23,14 @@ interface IProductService
      * @return Product[] Obtiene todos los productos disponibles.
      */
     public function getAll(): array;
+
+    /**
+     * @return array{
+     *     data: Product[],
+     *     pagination: Pagination
+     * }
+     */
+    public function getPage(int $page, int $size): array;
 
     /**
      * @param string $id ID del producto
