@@ -55,26 +55,27 @@ try {
             exit;
         }
 
-        try {
-            $input = json_decode(file_get_contents('php://input'), true);
-            $requestProduct = RequestUtils::getRequestProduct($input);
-        } catch (DCACException $e) {
-            http_response_code($e->getCode() ?: HttpStatusCodes::BAD_REQUEST);
-            echo json_encode(['error' => $e->getMessage()]);
+        if ($method === 'DELETE' && $id !== null) {
+            $controller->destroy($id);
             exit;
         }
 
-        if ($method === 'POST' && $id !== null) {
-            $controller->store($requestProduct);
-        }
+        if (($method === 'POST' && $id === null) || ($method === 'PUT' && $id !== null)) {
+            try {
+                $input = json_decode(file_get_contents('php://input'), true);
+                $requestProduct = RequestUtils::getRequestProduct($input);
+            } catch (DCACException $e) {
+                header('Content-Type: application/json');
+                http_response_code($e->getCode() ?: HttpStatusCodes::BAD_REQUEST);
+                echo json_encode(['error' => $e->getMessage()]);
+                exit;
+            }
 
-        if ($method === 'PUT' && $id !== null) {
-            $controller->update($id, $requestProduct);
-        }
-
-
-        if ($method === 'DELETE' && $id !== null) {
-            $controller->destroy($id);
+            if ($method === 'POST') {
+                $controller->store($requestProduct);
+            } else {
+                $controller->update($id, $requestProduct);
+            }
             exit;
         }
 
