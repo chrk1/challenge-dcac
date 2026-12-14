@@ -252,8 +252,10 @@ async function openEditDialog(id)
         productName.focus();
     } catch (error) {
         console.error('No se pudo cargar el producto:', error);
-        productError.textContent = error.message || 'No se pudo cargar el producto.';
+        const message = error.message || 'No se pudo cargar el producto.';
+        productError.textContent = message;
         productError.hidden = false;
+        alert(`No se pudo cargar el producto: ${message}`);
     } finally {
         saveProductButton.disabled = !editingProductLoaded;
         saveProductButton.textContent = 'Guardar cambios';
@@ -264,13 +266,14 @@ async function getErrorMessage(response)
 {
     try {
         const data = await response.json();
-        if (data.error) {
+        if (typeof data.error === 'string' && data.error.trim() !== '') {
             return data.error;
         }
-    } catch(e) {
-        console.warn(e);
-        return `Error HTTP ${response.status}`;
+    } catch(error) {
+        console.warn('No se pudo leer el detalle del error:', error);
     }
+
+    return `Error HTTP ${response.status}`;
 }
 
 async function deleteProduct(productId, productName)
@@ -290,7 +293,7 @@ async function deleteProduct(productId, productName)
         await loadProducts();
     } catch (error) {
         console.error('No se pudo eliminar el producto:', error);
-        alert(`No se pudo eliminar el producto: ${error}`)
+        alert(`No se pudo eliminar el producto: ${error.message || 'Error desconocido.'}`);
     }
 }
 
@@ -304,11 +307,7 @@ productsBody.addEventListener('click', (event) => {
     if (button.dataset.action === 'edit') {
         openEditDialog(button.dataset.productId);
     } else if (button.dataset.action === 'delete') {
-        try {
-            deleteProduct(button.dataset.productId, button.dataset.productName);
-        } catch(e) {
-            alert("Error al eliminar producto: ", e);
-        }
+        deleteProduct(button.dataset.productId, button.dataset.productName);
     }
 });
 
@@ -353,8 +352,10 @@ productForm.addEventListener('submit', async (event) => {
         // }
     } catch (error) {
         console.error('No se pudo guardar el producto:', error);
-        productError.textContent = error.message || 'No se pudo guardar el producto.';
+        const message = error.message || 'No se pudo guardar el producto.';
+        productError.textContent = message;
         productError.hidden = false;
+        alert(`No se pudo guardar el producto: ${message}`);
     } finally {
         saveProductButton.disabled = false;
         saveProductButton.textContent = formMode === 'create' ? 'Crear producto' : 'Guardar cambios';
