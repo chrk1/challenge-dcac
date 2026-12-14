@@ -30,12 +30,12 @@ cp .env.example .env
 
 1. Instalación de dependencias
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml run --rm composer install
+docker compose run --rm composer install
 ```
 
 2. Compilar imagen docker y ejecución:
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+docker compose up -d --build
 ```
 
 3. Luego abrir el navegador en localhost:8080 (frontend servido por php) o localhost:5100 (frontend servido por nginx)
@@ -46,27 +46,27 @@ Ejecuta estos comandos desde la raíz del repositorio:
 
 - Ejecutar los tests de PHPUnit:
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml run --rm composer run-script test
+docker compose run --rm composer run-script test
 ```
 
 - Revisar el estilo de código:
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml run --rm composer run-script cs-check
+docker compose run --rm composer run-script cs-check
 ```
 
 - Corregir los problemas de estilo:
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml run --rm composer run-script cs-fix
+docker compose run --rm composer run-script cs-fix
 ```
 
 Los scripts `cs-check` y `cs-fix` analizan actualmente los archivos de `backend/src`.
 
 - Ejecución sin instalación (opcional):
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+docker compose up -d
 ```
 
 - Compilar imagen docker y ejecutar de manera forzosa (opcional):
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build --force-recreate
+docker compose up -d --build --force-recreate
 ```
