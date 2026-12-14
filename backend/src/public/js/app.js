@@ -16,6 +16,7 @@ const pageInfo = document.getElementById('page-info');
 const paginationControls = document.getElementById('pagination-controls');
 const priceFormatter = new Intl.NumberFormat('es-AR', {
     maximumFractionDigits: 2,
+    minimumFractionDigits: 2
 });
 const defaultPageSize = 20;
 const maxPageSize = 100;
@@ -162,7 +163,7 @@ function renderProducts(products, pagination)
             appendCell(row, product.description, 'product-description');
             appendCell(
                 row,
-                `${priceARS}/${priceUSD}`,
+                `${priceARS} / ${priceUSD}`,
                 'product-price'
             );
             appendCell(row, product.created_at, 'product-date');
