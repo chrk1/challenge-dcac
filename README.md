@@ -38,6 +38,8 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml run --rm composer
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 ```
 
+3. Luego abrir el navegador en localhost:8080 (frontend servido por php) o localhost:5100 (frontend servido por nginx)
+
 ## Tests y estilo
 
 Ejecuta estos comandos desde la raíz del repositorio:
