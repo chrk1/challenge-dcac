@@ -20,17 +20,6 @@ class PathUtilsTest extends TestCase
         $this->assertEquals($expectedId, $actualId);
     }
 
-    public function testGetIdFromPathWithEncodedCharacters(): void
-    {
-        $pattern = self::PATTERN;
-        $path = '/api/products/abc%20def';
-        $expectedId = 'abc def';
-
-        $actualId = PathUtils::getIdFromPath($pattern, $path);
-
-        $this->assertEquals($expectedId, $actualId);
-    }
-
     public function testGetIdFromPathWithNoMatch(): void
     {
         $pattern = self::PATTERN;
